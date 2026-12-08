@@ -1,0 +1,16 @@
+{
+  "name": "Viento Sur Clima",
+  "short_name": "VS Clima",
+  "description": "Ventana de aplicación para pulverización terrestre: inversión térmica, viento (Windguru), ráfagas, Delta T y deriva.",
+  "lang": "es-AR",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#0B5234",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
