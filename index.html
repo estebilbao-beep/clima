@@ -81,6 +81,11 @@ footer{margin-top:44px;border-top:2px solid var(--hoja);padding:14px 0 28px;font
 .f.spot input{width:90px}
 .vacio{color:var(--mute);padding:30px 0}
 @media(max-width:700px){.cell{font-size:0;height:26px}.cell.big{height:34px}.sem .lab small{display:none}.dir span{display:none}.dir svg{width:16px;height:16px}.dir{height:26px}.vm{font-size:9px;height:22px}.app-t{text-align:left}.f.lat input,.f.lon input{width:100px}}
+*{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+@page{size:A4;margin:12mm 10mm}
+#shot{position:absolute;left:-12000px;top:0;width:1040px;padding:28px 32px;background:#fff;color:#1d2620;font-family:Archivo,Calibri,system-ui,sans-serif}
+#shot .cell{font-size:12px!important;height:30px!important}#shot .cell.big{height:38px!important;font-size:13px!important}#shot .sem .lab small{display:block!important}#shot .dir span{display:inline!important}#shot .dir svg{width:18px!important;height:18px!important}#shot .dir{height:38px!important}#shot .vm{font-size:11px!important;height:24px!important}
+#shot .sh-top{display:flex;justify-content:space-between;align-items:center;border-bottom:5px solid #0B5234;padding-bottom:10px}#shot .sh-top img{height:46px}#shot .sh-t{text-align:right;font-weight:800;color:#0B5234;font-size:20px;line-height:1.15}#shot .sh-t small{display:block;font-weight:600;color:#5c665f;font-size:13px}#shot h1{font-size:30px;margin:14px 0 4px}#shot .meta{margin:0 0 10px}#shot .sh-pie{margin-top:8px;font-size:12px;color:#5c665f;border-top:2px solid #AEC456;padding-top:8px}
 @media print{.panel,.acciones,#map,.tip,.noprint{display:none!important}.blk{break-inside:avoid}h2{break-after:avoid}h2.anexo{break-before:page}.fig,.sem,tr,.kpi{break-inside:avoid}body{font-size:14px}}
 </style>
 </head>
@@ -380,11 +385,20 @@ $('bCsv').onclick=()=>{const cab=['fecha_hora','deriva','riesgo_inversion','vien
  const filas=D.map(f=>[f.t,NM[f.glob],NM[f.ni],f.w,Math.round(f.wmin),Math.round(f.wmax),f.g,card(f.dir),f.dir,f.inv,f.t2,f.rh,f.dT,f.vm,f.pp,f.nub,f.noche?'si':'no']);
  const csv='﻿'+[cab,...filas].map(r=>r.map(v=>String(v).replace('.',',')).join(';')).join('\r\n');bajar(new Blob([csv],{type:'text/csv;charset=utf-8'}),nombreArch('csv'))};
 $('bImg').onclick=async()=>{if(typeof html2canvas==='undefined'){msg('No se pudo cargar la herramienta de imagen. Usá Descargar PDF.',1);return}
- msg('Armando la imagen…');document.querySelectorAll('.acciones').forEach(e=>e.style.visibility='hidden');
- try{const c=await html2canvas($('captura'),{scale:2,backgroundColor:'#ffffff'});c.toBlob(async b=>{const file=new File([b],nombreArch('png'),{type:'image/png'});
+ msg('Armando la imagen…');
+ const sh=document.createElement('div');sh.id='shot';
+ sh.innerHTML=`<div class="sh-top"><img src="${document.querySelector('header .logo').src}" alt=""><div class="sh-t">Ventana de aplicación<small>Pulverización terrestre</small></div></div>
+  <h1>${esc($('titulo').textContent)}</h1><p class="meta">${esc($('meta').textContent)}</p>`;
+ const lg=document.querySelector('#captura .legend').cloneNode(true);sh.appendChild(lg);
+ const sm=document.createElement('div');sm.innerHTML=$('sem').innerHTML;sh.appendChild(sm);
+ const pie=document.createElement('div');pie.className='sh-pie';pie.textContent='Agroestudio Viento Sur · Viento: modelos GFS, ICON y ECMWF; verificar con Windguru y en el lote. '+location.host+location.pathname;sh.appendChild(pie);
+ document.body.appendChild(sh);
+ try{await new Promise(r=>setTimeout(r,120));
+  const c=await html2canvas(sh,{scale:2,backgroundColor:'#ffffff',windowWidth:1200,width:sh.offsetWidth,height:sh.offsetHeight});
+  const b=await new Promise(r=>c.toBlob(r,'image/png'));const file=new File([b],nombreArch('png'),{type:'image/png'});
   if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:'Ventana de aplicación'});msg('Imagen lista.');return}catch(e){}}
-  bajar(b,file.name);msg('Imagen descargada.')})}catch(e){msg('No se pudo armar la imagen. Usá Descargar PDF.',1)}
- finally{document.querySelectorAll('.acciones').forEach(e=>e.style.visibility='')}};
+  bajar(b,file.name);msg('Imagen descargada.')}catch(e){msg('No se pudo armar la imagen. Usá Descargar PDF.',1)}
+ finally{sh.remove()}};
 const linkActual=()=>`${location.origin}${location.pathname}?lat=${LUGAR.lat}&lon=${LUGAR.lon}&n=${encodeURIComponent(LUGAR.nombre)}&h=${LUGAR.horas}&wg=${LUGAR.spot}`;
 $('bWa').onclick=()=>{const[M,lv]=mejorFranja(D);const txt=`*Ventana de aplicación · Viento Sur* (pulverización terrestre)\n${LUGAR.nombre}\n${M?`Mejor franja: ${franja(M)}${lv===2?' (con precaución)':''}`:`Sin franja apta en las próximas ${D.length} h`}\nVer semáforo completo: ${linkActual()}`;window.open('https://wa.me/?text='+encodeURIComponent(txt),'_blank')};
 $('bLink').onclick=async()=>{try{await navigator.clipboard.writeText(linkActual());msg('Link copiado: al abrirlo se calcula la ventana para este lote.')}catch(e){msg(linkActual())}};
