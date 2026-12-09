@@ -63,7 +63,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .cell{height:32px;border-radius:4px;font-size:11px;cursor:default}.cell.big{height:42px;font-size:13px}
 .sep{grid-column:1/-1;height:6px}
 .grp{grid-column:1/-1;margin:10px 0 1px;padding:4px 0 2px 8px;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--vs);border-top:2px solid var(--line);border-left:4px solid var(--hoja)}.grp:first-of-type{margin-top:2px}
-.grp.gi{border-left-color:#5b7fb3}.grp.gv{border-left-color:#0B5234}.grp.gd{border-left-color:#c9892b}.grp.gl{border-left-color:#3d8fc7}.grp.gr{border-left-color:#1d2620;border-top:3px solid var(--vs);margin-top:14px}
+.grp.gi{border-left-color:#5b7fb3}.grp.gv{border-left-color:#0B5234}.grp.gd{border-left-color:#c9892b}.grp.gl{border-left-color:#3d8fc7}.grp.gr{border-left-color:#1d2620}
 .lab.gi,.lab.gv,.lab.gd,.lab.gl,.lab.gr{padding-left:8px}
 .cell.lluv{font-size:11px}
 .dir{display:flex;flex-direction:column;align-items:center;justify-content:center;height:40px;font-size:10px;line-height:1.1;color:var(--mute)}.dir svg{width:20px;height:20px}
@@ -134,7 +134,7 @@ footer{margin-top:44px;border-top:2px solid var(--hoja);padding:14px 0 28px;font
    <button id="bLink" type="button">Copiar link</button>
   </div>
   <h2>Semáforo de aplicación hora por hora</h2>
-  <p class="cap">El riesgo de inversión térmica combina la temperatura a 2 y 120 m con el viento, la noche y la nubosidad. La fila de deriva, al final, es el riesgo total: toma el peor de los cuatro factores (inversión, viento, ráfagas y Delta T). La vida media de una gota de 200 µ es informativa (en rojo, 30 s o menos: límite extremo). Lluvia: verde con menos de 30% de probabilidad, precaución de 30 a 59% (o desde 0,2 mm), no aplicar con 60% o más (o desde 1 mm) por el lavado del producto; la lluvia no entra en la deriva. Tocá una celda para ver los datos.</p>
+  <p class="cap">El riesgo de inversión térmica combina la temperatura a 2 y 120 m con el viento, la noche y la nubosidad. La fila de deriva, debajo de la inversión, es el riesgo total: toma el peor de los cuatro factores (inversión, viento, ráfagas y Delta T). La vida media de una gota de 200 µ es informativa (en rojo, 30 s o menos: límite extremo). Lluvia: verde con menos de 30% de probabilidad, precaución de 30 a 59% (o desde 0,2 mm), no aplicar con 60% o más (o desde 1 mm) por el lavado del producto; la lluvia no entra en la deriva. Tocá una celda para ver los datos.</p>
   <div class="legend">
    <span><i style="background:var(--r1)">V</i>Verde: condiciones aptas</span>
    <span><i style="background:var(--r2)">P</i>Precaución: pastillas con inducción de aire, antievaporante, barra baja y control del viento</span>
@@ -305,7 +305,7 @@ function render(){
  const em=new Date().toLocaleString('es-AR',{dateStyle:'short',timeStyle:'short'});
  $('meta').textContent=`${LUGAR.nombre} (${fmt(LUGAR.lat)}, ${fmt(LUGAR.lon)}) · ${fdia(D[0].t)} ${pad(D[0].h)} h → ${fdia(D[n-1].t)} ${pad(D[n-1].h)} h (${n} h) · Emitido ${em}`;
  // semáforo en bloques de 12 h
- const GR=[['Inversión térmica','gi',[['ni','Riesgo','de inversión']]],['Viento','gv',[['nv','Velocidad','media a 10 m'],['dir','Dirección','de dónde viene'],['nr','Ráfagas','']]],['Evaporación de la gota','gd',[['nd','Delta T',''],['vm','Vida media','gota 200 µ (s)']]],['Lluvia','gl',[['nl','Probabilidad','% y lavado']]],['Resultado','gr',[['glob','Deriva','riesgo total',1]]]];
+ const GR=[['Inversión térmica','gi',[['ni','Riesgo','de inversión']]],['Deriva','gr',[['glob','Deriva','riesgo total (peor factor)',1]]],['Viento','gv',[['nv','Velocidad','media a 10 m'],['dir','Dirección','de dónde viene'],['nr','Ráfagas','']]],['Evaporación de la gota','gd',[['nd','Delta T',''],['vm','Vida media','gota 200 µ (s)']]],['Lluvia','gl',[['nl','Probabilidad','% y lavado']]]];
  let g='';
  for(let b0=0;b0<n;b0+=12){const B=D.slice(b0,b0+12),fill='<div></div>'.repeat(12-B.length);
   g+=`<div class="blk"><h4>${DS[dow(B[0].t)]} ${+B[0].t.slice(8,10)}/${+B[0].t.slice(5,7)} ${pad(B[0].h)} h a ${DS[dow(B[B.length-1].t)]} ${+B[B.length-1].t.slice(8,10)}/${+B[B.length-1].t.slice(5,7)} ${pad(B[B.length-1].h)} h</h4><div class="sem" style="grid-template-columns:minmax(70px,120px) repeat(12,minmax(0,1fr))"><div></div>`+B.map(f=>`<div class="h${f.noche?' nt':''}">${pad(f.h)}</div>`).join('')+fill;
