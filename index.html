@@ -146,7 +146,7 @@ footer{margin-top:44px;border-top:2px solid var(--hoja);padding:14px 0 28px;font
    <span><svg viewBox="0 0 20 20" width="20" height="20" style="vertical-align:middle;margin-right:6px"><path d="M10 2v13M5 10l5 6 5-6" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Dirección: la flecha apunta hacia donde va el viento; la letra dice de dónde viene</span>
   </div>
   <div id="sem"></div>
-<p class="cap"><b>Cómo leer el semáforo.</b> La primera fila es el resumen: toma el peor entre la deriva y la lluvia, y debajo dice qué factor lo limita (Inv: inversión, Vto: viento, Ráf: ráfagas, ΔT: Delta T, Lluv: lluvia). El riesgo de inversión térmica combina la temperatura a 2 y 120 m con el viento, la noche y la nubosidad. La fila de deriva, debajo de la inversión, es el riesgo total: toma el peor de los cuatro factores (inversión, viento, ráfagas y Delta T). La vida media de una gota de 200 µ es informativa (en rojo, 30 s o menos: límite extremo). Lluvia: verde con menos de 30% de probabilidad, precaución de 30 a 59% (o desde 0,2 mm), no aplicar con 60% o más (o desde 1 mm) por el lavado del producto; la lluvia no entra en la deriva, pero sí en el resumen. Tocá una celda para ver los datos.</p>
+<p class="cap"><b>Cómo leer el semáforo.</b> La primera fila es el resumen: toma el peor entre la deriva y la lluvia, y debajo dice qué factor lo limita (Inv: inversión, Vto: viento, Ráf: ráfagas, ΔT: Delta T, Lluv: lluvia). El riesgo de inversión térmica combina la temperatura a 2 y 120 m con el viento, la noche y la nubosidad. La fila de deriva, debajo de la inversión, es el riesgo total: toma el peor de los cuatro factores (inversión, viento, ráfagas y Delta T). La vida media de una gota de 200 µ es informativa (en rojo, 30 s o menos: límite extremo). Lluvia, por el lavado del producto: mira la hora de aplicación y las 2 siguientes (período libre de lluvias). Verde con menos de 30% de probabilidad; precaución de 30 a 59% (o desde 0,2 mm); no aplicar con 60% o más (o desde 1 mm). El margen real depende del producto: revisá el marbete. La lluvia no entra en la deriva, pero sí en el resumen. Tocá una celda para ver los datos.</p>
   <h2>Windguru: viento, ráfagas y dirección</h2>
   <p class="cap">Pronóstico oficial de Windguru (modelo WG) para el spot <b id="wgSpot">8170</b>, hora por hora en km/h. Leé el viento, las ráfagas y la dirección de esta tabla. Si difieren de las celdas de viento y ráfagas del semáforo, que salen de los modelos GFS, ICON y ECMWF (los que combina Windguru), <b>prevalece Windguru</b>: corregí la franja según su tabla.</p>
   <div id="wg" class="wg"></div>
@@ -181,6 +181,8 @@ footer{margin-top:44px;border-top:2px solid var(--hoja);padding:14px 0 28px;font
  <h2>Fuentes</h2>
  <ul>
   <li>Viento, ráfagas y dirección: <a href="https://www.windguru.cz/">Windguru</a>, modelo WG, widget oficial gratuito.</li>
+  <li>Período libre de lluvias: Wirsch, V. S., Bedmar, F., Puricelli, M. y Gianelli, V. (2024). Control de raigrás anual: determinación del período sin lluvias postaplicación de glifosato simulando precipitaciones. INTA Balcarce. Revista de la Facultad de Agronomía UBA 44(2): 22-36. <a href="https://nuevoagronomiayambiente.agro.uba.ar/index.php/AyA/en/article/view/289/253">agro.uba.ar</a></li>
+  <li>Probabilidad de lluvia: indica la chance de que llueva algo medible, no la cantidad ni la duración (SMN).</li>
   <li>Pronóstico: <a href="https://open-meteo.com/">Open-Meteo.com</a> (combinación de modelos, más GFS, ICON y ECMWF por separado), licencia CC BY 4.0.</li>
   <li>Carrancio, L. y Massaro, R. (2018). El Delta T como indicador del ambiente meteorológico para pulverizaciones. INTA EEA Oliveros. Rango de Delta T, constante de evaporación según el viento y vida media de la gota (Matthews, 1988; Johnstone y Johnstone, 1977).</li>
   <li>Engormix: Conocer y manejar parámetros para reducir la deriva (viento de 5 a 15 km/h, ráfagas, inversión probable con menos de 5 km/h). <a href="https://www.engormix.com/agricultura/pulverizacion-aerea-terrestre/conocer-manejar-parametros-reducir_a44675/">engormix.com</a></li>
@@ -252,8 +254,9 @@ function procesar(omj,mmj,horas){
   const noche=h+0.5<sr||h+0.5>ss,estable=noche||h<sr+2;
   const [ni,motivo]=nInv(inv,w,estable,nub);
   const nv=nViento(w),nr=nRafaga(g),nd=nDT(dT);
-  F.push({t,h,dia:`${pad(+t.slice(8,10))}/${pad(+t.slice(5,7))}`,noche,t2,t120,inv,rh,dT,w,g,dir:om.wind_direction_10m[i],nub,pp:om.precipitation_probability?.[i]??0,mm:om.precipitation?.[i]??0,nl:nLluvia(om.precipitation_probability?.[i]??0,om.precipitation?.[i]??0),
+  F.push({t,h,dia:`${pad(+t.slice(8,10))}/${pad(+t.slice(5,7))}`,noche,t2,t120,inv,rh,dT,w,g,dir:om.wind_direction_10m[i],nub,pp:om.precipitation_probability?.[i]??0,mm:om.precipitation?.[i]??0,ppv:Math.max(...[0,1,2].map(d=>om.precipitation_probability?.[i+d]??0)),mmv:Math.max(...[0,1,2].map(d=>om.precipitation?.[i+d]??0)),
    wmin:Math.min(...ws),wmax:Math.max(...ws),mods,ni,motivo,nv,nr,nd,vm:vidaMedia(dT,w),glob:Math.max(nv,nr,ni,nd)});
+  F[F.length-1].nl=nLluvia(F[F.length-1].ppv,F[F.length-1].mmv);
   {const f=F[F.length-1];f.res=Math.max(f.glob,f.nl);f.causa=f.res>1?[['ni','Inv'],['nv','Vto'],['nr','Ráf'],['nd','ΔT'],['nl','Lluv']].filter(([k])=>f[k]===f.res).map(x=>x[1]):[]}
  }
  return F;
@@ -280,7 +283,7 @@ function comentar(F){
   const inv=S.filter(f=>f.ni>=2&&f.ni>=lv);if(inv.length)mot.push(`riesgo de inversión ${inv.some(f=>f.ni===3)?'alto':'moderado'} (${inv[0].motivo})`);
   const dts=S.filter(f=>f.nd>1);if(dts.length){const mx=Math.max(...dts.map(f=>f.dT)),mn=Math.min(...dts.map(f=>f.dT));mot.push(mx>8?`Delta T alto (hasta ${fmt(mx)}): mucha evaporación`:`Delta T bajo (${fmt(mn)}): la gota fina dura más en el aire`)}
   const vb=S.filter(f=>f.vm<=30);if(vb.length)mot.push(`vida media de la gota de 200 µ de ${rango(vb.map(f=>f.vm),' s')} (por debajo del límite de 30 s)`);
-  const pp=Math.max(...S.map(f=>f.pp));if(pp>=40)mot.push(`probabilidad de lluvia de hasta ${pp}%: no conviene aplicar por el lavado del producto`);
+  const pp=Math.max(...S.map(f=>f.ppv));if(S.some(f=>f.nl>1))mot.push(`probabilidad de lluvia de hasta ${pp}% en la hora de aplicación o las 2 siguientes: riesgo de lavado del producto`);
   const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
   C.push(`<b>${cap(franja(S))} · ${NM[lv]}.</b> ${cap(mot.join('; '))}.`);
  });
@@ -294,7 +297,7 @@ const show=(e,h)=>{tip.innerHTML=h;tip.style.display='block';const r=tip.getBoun
 const hide=()=>tip.style.display='none';
 const nLluvia=(pp,mm)=>(pp>=60||mm>=1)?3:(pp>=30||mm>=0.2)?2:1;
 const CAU={Inv:'inversión térmica',Vto:'viento',Ráf:'ráfagas',ΔT:'Delta T',Lluv:'lluvia'};
-const T=f=>`<b>${f.dia} · ${pad(f.h)} h — ${NM[f.res]}</b>${f.causa.length?' por '+f.causa.map(c=>CAU[c]).join(', '):''}<br>Deriva: ${NM[f.glob].toLowerCase()}<br>Viento ${fmt(f.w)} km/h del ${card(f.dir)}, ráfagas ${fmt(f.g)} km/h<br>Modelos: ${Object.entries(f.mods).map(([k,v])=>k+' '+Math.round(v)).join(' · ')||'—'}<br>Riesgo de inversión: ${NM[f.ni].toLowerCase()} (${esc(f.motivo)})<br>120 m − 2 m: ${f.inv>0?'+':''}${fmt(f.inv)} °C · Delta T ${fmt(f.dT)}<br>Vida media gota 200 µ: ${f.vm} s · Lluvia ${f.pp}% (${fmt(f.mm)} mm)<br>T ${fmt(f.t2)} °C · HR ${f.rh}% · Nubes ${f.nub}%`;
+const T=f=>`<b>${f.dia} · ${pad(f.h)} h — ${NM[f.res]}</b>${f.causa.length?' por '+f.causa.map(c=>CAU[c]).join(', '):''}<br>Deriva: ${NM[f.glob].toLowerCase()}<br>Viento ${fmt(f.w)} km/h del ${card(f.dir)}, ráfagas ${fmt(f.g)} km/h<br>Modelos: ${Object.entries(f.mods).map(([k,v])=>k+' '+Math.round(v)).join(' · ')||'—'}<br>Riesgo de inversión: ${NM[f.ni].toLowerCase()} (${esc(f.motivo)})<br>120 m − 2 m: ${f.inv>0?'+':''}${fmt(f.inv)} °C · Delta T ${fmt(f.dT)}<br>Vida media gota 200 µ: ${f.vm} s · Lluvia en esa hora ${f.pp}% (${fmt(f.mm)} mm); máx. hora y 2 h siguientes ${f.ppv}% (${fmt(f.mmv)} mm)<br>T ${fmt(f.t2)} °C · HR ${f.rh}% · Nubes ${f.nub}%`;
 const arrow=d=>`<svg viewBox="0 0 20 20"><g transform="rotate(${+d||0} 10 10)"><path d="M10 2v13M5 10l5 6 5-6" stroke="var(--vs)" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g></svg>`;
 
 function wgWidget(spot,horas){
@@ -310,11 +313,11 @@ function render(){
  const em=new Date().toLocaleString('es-AR',{dateStyle:'short',timeStyle:'short'});
  $('meta').textContent=`${LUGAR.nombre} (${fmt(LUGAR.lat)}, ${fmt(LUGAR.lon)}) · ${fdia(D[0].t)} ${pad(D[0].h)} h → ${fdia(D[n-1].t)} ${pad(D[n-1].h)} h (${n} h) · Emitido ${em}`;
  // semáforo en bloques de 12 h
- const GR=[['Resumen: ¿se puede aplicar?','gs',[['res','Aplicar','deriva + lluvia',1],['causa','Por qué','factor que limita']]],['Inversión térmica','gi',[['ni','Riesgo','de inversión']]],['Deriva','gr',[['glob','Deriva','riesgo total (peor factor)',1]]],['Evaporación de la gota','gd',[['nd','Delta T',''],['vm','Vida media','gota 200 µ (s)']]],['Viento','gv',[['nv','Velocidad','media a 10 m'],['dir','Dirección','de dónde viene'],['nr','Ráfagas','']]],['Lluvia','gl',[['nl','Probabilidad','% y lavado']]]];
+ const GR=[['Resumen: ¿se puede aplicar?','gs',[['res','Aplicar','deriva + lluvia',1],['causa','Por qué','factor que limita']]],['Inversión térmica','gi',[['ni','Riesgo','de inversión']]],['Deriva','gr',[['glob','Deriva','riesgo total (peor factor)',1]]],['Evaporación de la gota','gd',[['nd','Delta T',''],['vm','Vida media','gota 200 µ (s)']]],['Viento','gv',[['nv','Velocidad','media a 10 m'],['dir','Dirección','de dónde viene'],['nr','Ráfagas','']]],['Lluvia','gl',[['nl','Probabilidad','máx. en 3 h (lavado)']]]];
  let g='';
  for(let b0=0;b0<n;b0+=12){const B=D.slice(b0,b0+12),fill='<div></div>'.repeat(12-B.length);
   g+=`<div class="blk"><h4>${DS[dow(B[0].t)]} ${+B[0].t.slice(8,10)}/${+B[0].t.slice(5,7)} ${pad(B[0].h)} h a ${DS[dow(B[B.length-1].t)]} ${+B[B.length-1].t.slice(8,10)}/${+B[B.length-1].t.slice(5,7)} ${pad(B[B.length-1].h)} h</h4><div class="sem" style="grid-template-columns:minmax(70px,120px) repeat(12,minmax(0,1fr))"><div></div>`+B.map(f=>`<div class="h${f.noche?' nt':''}">${pad(f.h)}</div>`).join('')+fill;
-  GR.forEach(([gt,gc,rows])=>{g+=`<div class="grp ${gc}">${gt}</div>`;rows.forEach(([k,lab,sm,big])=>{g+=`<div class="lab ${gc}">${lab}<small>${sm}</small></div>`+B.map((f,i)=>k==='causa'?`<div class="causa" data-i="${b0+i}">${f.causa.join('<br>')}</div>`:k==='nl'?`<div class="cell lluv" data-i="${b0+i}" style="background:${C[f.nl]}">${f.pp}%</div>`:k==='vm'?`<div class="vm${f.vm<=30?' bajo':''}" data-i="${b0+i}">${f.vm>=999?'+999':f.vm}</div>`:k==='dir'?`<div class="dir" data-i="${b0+i}">${arrow(f.dir)}<span>${card(f.dir)}</span></div>`:`<div class="cell${big?' big':''}" data-i="${b0+i}" style="background:${C[f[k]]}">${LET[f[k]]}</div>`).join('')+fill})});
+  GR.forEach(([gt,gc,rows])=>{g+=`<div class="grp ${gc}">${gt}</div>`;rows.forEach(([k,lab,sm,big])=>{g+=`<div class="lab ${gc}">${lab}<small>${sm}</small></div>`+B.map((f,i)=>k==='causa'?`<div class="causa" data-i="${b0+i}">${f.causa.join('<br>')}</div>`:k==='nl'?`<div class="cell lluv" data-i="${b0+i}" style="background:${C[f.nl]}">${f.ppv}%</div>`:k==='vm'?`<div class="vm${f.vm<=30?' bajo':''}" data-i="${b0+i}">${f.vm>=999?'+999':f.vm}</div>`:k==='dir'?`<div class="dir" data-i="${b0+i}">${arrow(f.dir)}<span>${card(f.dir)}</span></div>`:`<div class="cell${big?' big':''}" data-i="${b0+i}" style="background:${C[f[k]]}">${LET[f[k]]}</div>`).join('')+fill})});
   g+='</div></div>'}
  $('sem').innerHTML=g;
  $('com').innerHTML=comentar(D).map(c=>`<li>${c}</li>`).join('')+(M?`<li><b>Mejor franja:</b> ${franja(M)} (${NM[lvM].toLowerCase()}): viento de ${rango(M.map(f=>f.w),' km/h')}, ráfagas de ${rango(M.map(f=>f.g),' km/h')}, del ${card(M[0].dir)}${card(M[0].dir)!==card(M[M.length-1].dir)?' rotando al '+card(M[M.length-1].dir):''}; Delta T ${rango(M.map(f=>f.dT))}; vida media de la gota de 200 µ ${rango(M.map(f=>f.vm),' s')}.${Math.max(...M.map(f=>f.wmax-f.wmin))>10?` Ojo: los modelos no coinciden en el viento en esta franja (de ${Math.round(Math.min(...M.map(f=>f.wmin)))} a ${Math.round(Math.max(...M.map(f=>f.wmax)))} km/h según el modelo).`:''} Revisá qué hay del lado hacia donde sopla en cada lote (cultivos sensibles, casas, cursos de agua) y medí el viento antes de arrancar.</li>`:'');
@@ -391,8 +394,8 @@ $('bMapa').onclick=()=>{if(typeof window.L==='undefined'){msg('El mapa no cargó
 const nombreArch=ext=>`Ventana_aplicacion_${LUGAR.nombre.replace(/[^\w\-]+/g,'_')}_${D[0].t.slice(0,10)}.${ext}`;
 function bajar(blob,nombre){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=nombre;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000)}
 $('bPdf').onclick=()=>{msg('En la ventana de impresión elegí "Guardar como PDF".');setTimeout(()=>window.print(),100)};
-$('bCsv').onclick=()=>{const cab=['fecha_hora','deriva','riesgo_inversion','viento_kmh','viento_min_modelos','viento_max_modelos','rafagas_kmh','direccion','direccion_grados','inversion_120m_2m_C','temp_C','HR_%','delta_T','vida_media_200um_s','prob_lluvia_%','lluvia_mm','nubosidad_%','noche'];
- const filas=D.map(f=>[f.t,NM[f.glob],NM[f.ni],f.w,Math.round(f.wmin),Math.round(f.wmax),f.g,card(f.dir),f.dir,f.inv,f.t2,f.rh,f.dT,f.vm,f.pp,f.mm,f.nub,f.noche?'si':'no']);
+$('bCsv').onclick=()=>{const cab=['fecha_hora','deriva','riesgo_inversion','viento_kmh','viento_min_modelos','viento_max_modelos','rafagas_kmh','direccion','direccion_grados','inversion_120m_2m_C','temp_C','HR_%','delta_T','vida_media_200um_s','prob_lluvia_%','lluvia_mm','prob_lluvia_max_3h_%','nubosidad_%','noche'];
+ const filas=D.map(f=>[f.t,NM[f.glob],NM[f.ni],f.w,Math.round(f.wmin),Math.round(f.wmax),f.g,card(f.dir),f.dir,f.inv,f.t2,f.rh,f.dT,f.vm,f.pp,f.mm,f.ppv,f.nub,f.noche?'si':'no']);
  const csv='﻿'+[cab,...filas].map(r=>r.map(v=>String(v).replace('.',',')).join(';')).join('\r\n');bajar(new Blob([csv],{type:'text/csv;charset=utf-8'}),nombreArch('csv'))};
 $('bImg').onclick=async()=>{if(typeof html2canvas==='undefined'){msg('No se pudo cargar la herramienta de imagen. Usá Descargar PDF.',1);return}
  msg('Armando la imagen…');
