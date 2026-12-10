@@ -90,6 +90,7 @@ footer{margin-top:44px;border-top:2px solid var(--hoja);padding:14px 0 28px;font
 #out{display:none}
 .wg{min-height:150px;background:#fff;border:1px solid var(--line);border-radius:6px;padding:4px;overflow-x:auto}.wg iframe{min-width:720px}
 .f.spot input{width:90px}
+.f.aj{align-items:flex-start;max-width:120px;line-height:1.2}.f.aj input{min-height:auto;margin-top:4px;accent-color:var(--vs)}
 .vacio{color:var(--mute);padding:30px 0}
 @media(max-width:700px){.cell{font-size:0;height:26px}.cell.lluv{font-size:0}.causa{font-size:7.5px;letter-spacing:-.02em}.grp{font-size:10px}.cell.big{height:34px}.sem .lab small{display:none}.dir span{display:none}.dir svg{width:16px;height:16px}.dir{height:26px}.vm{font-size:9px;height:22px}.app-t{text-align:left}.f.lat input,.f.lon input{width:100px}}
 *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
@@ -126,6 +127,7 @@ footer{margin-top:44px;border-top:2px solid var(--hoja);padding:14px 0 28px;font
   <label class="f lat">Latitud<input id="lat" inputmode="decimal" value="-38.55"></label>
   <label class="f lon">Longitud<input id="lon" inputmode="decimal" value="-58.74"></label>
   <label class="f spot">Spot Windguru<input id="spot" inputmode="numeric" value="8170" title="Número del spot en windguru.cz (8170 = Necochea)"></label>
+  <label class="f aj" title="Viento: promedio de GFS, ICON y ECMWF. Ráfagas: viento × 1,7. Calibrado contra Windguru (Necochea)."><span>Viento ajustado a Windguru</span><input type="checkbox" id="ajWg" checked style="width:22px;height:22px"></label>
   <label class="f">Horas<select id="horas"><option>24</option><option selected>36</option><option>48</option></select></label>
  </div>
  <div class="row" style="margin-top:10px">
@@ -164,7 +166,7 @@ footer{margin-top:44px;border-top:2px solid var(--hoja);padding:14px 0 28px;font
   <div id="sem"></div>
 <p class="cap"><b>Cómo leer el semáforo.</b> La primera fila es el resumen: toma el peor entre la deriva y la lluvia, y debajo dice qué factor lo limita (Inv: inversión, Vto: viento, Ráf: ráfagas, ΔT: Delta T, Lluv: lluvia). El riesgo de inversión térmica combina la temperatura a 2 y 120 m con el viento, la noche y la nubosidad. La fila de deriva, debajo de la inversión, es el riesgo total: toma el peor de los cuatro factores (inversión, viento, ráfagas y Delta T). La vida media de una gota de 200 µ es informativa (en rojo, 30 s o menos: límite extremo). Lluvia, por el lavado del producto: mira la hora de aplicación y las 2 siguientes (período libre de lluvias). Verde con menos de 30% de probabilidad; precaución de 30 a 59% (o desde 0,2 mm); no aplicar con 60% o más (o desde 1 mm). El margen real depende del producto: revisá el marbete. La lluvia no entra en la deriva, pero sí en el resumen. Tocá una celda para ver los datos.</p>
   <h2>Windguru: viento, ráfagas y dirección</h2>
-  <p class="cap">Pronóstico oficial de Windguru (modelo WG) para el spot <b id="wgSpot">8170</b>, hora por hora en km/h. Leé el viento, las ráfagas y la dirección de esta tabla. Si difieren de las celdas de viento y ráfagas del semáforo, que salen de los modelos GFS, ICON y ECMWF (los que combina Windguru), <b>prevalece Windguru</b>: corregí la franja según su tabla.</p>
+  <p class="cap">Pronóstico oficial de Windguru (modelo WG) para el spot <b id="wgSpot">8170</b>, hora por hora en km/h. Leé el viento, las ráfagas y la dirección de esta tabla. El semáforo usa el <b>viento ajustado a Windguru</b>: el viento es el promedio de GFS, ICON y ECMWF y las ráfagas son el viento × 1,7, una relación calibrada contra Windguru en Necochea. Si igual difieren de esta tabla, <b>prevalece Windguru</b>: corregí la franja según su tabla.</p>
   <div id="wg" class="wg"></div>
   <h2>Comentarios</h2>
   <ul class="com" id="com"></ul>
@@ -174,7 +176,7 @@ footer{margin-top:44px;border-top:2px solid var(--hoja);padding:14px 0 28px;font
  <h3>Resumen del período</h3>
  <div class="kpis" id="kpis"></div>
  <h3>Viento</h3>
- <p class="cap">Viento medio a 10 m (línea verde oscura) y ráfagas (punteada). La franja muestra el rango entre los modelos GFS, ICON y ECMWF: cuanto más ancha, menos seguro es el pronóstico. Las líneas horizontales marcan la ventana de 5 a 15 km/h. Sombreado: horas de noche.</p>
+ <p class="cap">Viento medio a 10 m (línea verde oscura) y ráfagas (punteada). Con el ajuste a Windguru activado, el viento es el promedio de GFS, ICON y ECMWF y las ráfagas son el viento × 1,7. Sin el ajuste, son los de la combinación de modelos de Open-Meteo. La franja muestra el rango entre los modelos: cuanto más ancha, menos seguro es el pronóstico. Las líneas horizontales marcan la ventana de 5 a 15 km/h. Sombreado: horas de noche.</p>
  <div class="fig" id="fw"><svg></svg></div>
  <h3>Inversión térmica, Delta T y vida media de la gota</h3>
  <p class="cap">Inversión en el modelo: cuánto más caliente está el aire a 120 m que a 2 m (°C). Por encima de 0 hay inversión. El modelo no ve las inversiones de pocos metros que se forman junto al suelo con calma y cielo despejado; por eso el riesgo del semáforo también usa el viento, la noche y la nubosidad.</p>
@@ -250,6 +252,11 @@ function nInv(d,w,noche,nub){
 /* ---------- datos ---------- */
 const VARS='temperature_2m,temperature_80m,temperature_120m,relative_humidity_2m,wind_speed_10m,wind_gusts_10m,wind_direction_10m,cloud_cover,precipitation_probability,precipitation';
 const MODELOS=[['gfs_seamless','GFS'],['icon_seamless','ICON'],['ecmwf_ifs025','ECMWF']];
+/* Ajuste a Windguru (calibración provisoria con el parte de la skill del 08/12/2026, Necochea):
+   viento = promedio de GFS, ICON y ECMWF (error medio 1,8 km/h contra Windguru; la combinación de Open-Meteo, 4,1);
+   ráfagas = viento × 1,7 (relación ráfaga/viento mediana de Windguru; error 4,1 km/h; las ráfagas de Open-Meteo, 9,8). */
+const AJ={rafaga:1.7,fecha:'08/12/2026'};
+const ajusteOn=()=>!$('ajWg')||$('ajWg').checked;
 const url1=(la,lo)=>`https://api.open-meteo.com/v1/forecast?latitude=${la}&longitude=${lo}&hourly=${VARS}&daily=sunrise,sunset&forecast_days=3&timezone=auto&wind_speed_unit=kmh`;
 const url2=(la,lo)=>`https://api.open-meteo.com/v1/forecast?latitude=${la}&longitude=${lo}&hourly=wind_speed_10m,wind_gusts_10m&models=${MODELOS.map(m=>m[0]).join(',')}&forecast_days=3&timezone=auto&wind_speed_unit=kmh`;
 
@@ -262,17 +269,19 @@ function procesar(omj,mmj,horas){
  for(let i=0;i<om.time.length&&F.length<horas;i++){
   const t=om.time[i];if(t<ahora)continue;
   const h=+t.slice(11,13),[sr,ss]=sol[t.slice(0,10)]||[6,20];
-  const t2=om.temperature_2m[i],t120=om.temperature_120m[i],rh=om.relative_humidity_2m[i],w=om.wind_speed_10m[i],g=om.wind_gusts_10m[i],nub=om.cloud_cover[i];
+  const t2=om.temperature_2m[i],t120=om.temperature_120m[i],rh=om.relative_humidity_2m[i],nub=om.cloud_cover[i];let w=om.wind_speed_10m[i],g=om.wind_gusts_10m[i];
   if([t2,t120,rh,w,g].some(v=>v==null))continue;
   const mods={};const j=im[t];
   if(j!=null)MODELOS.forEach(([k,n])=>{const v=mm['wind_speed_10m_'+k]?.[j];if(v!=null)mods[n]=v});
-  const ws=[w,...Object.values(mods)];
+  const mv=Object.values(mods),wOM=w,gOM=g;
+  if(ajusteOn()&&mv.length){w=Math.round(mv.reduce((a,b)=>a+b,0)/mv.length*10)/10;g=Math.round(w*AJ.rafaga*10)/10}
+  const ws=[w,wOM,...mv];
   const inv=Math.round((t120-t2)*10)/10,dT=Math.round((t2-wetBulb(t2,rh))*10)/10;
   const noche=h+0.5<sr||h+0.5>ss,estable=noche||h<sr+2;
   const [ni,motivo]=nInv(inv,w,estable,nub);
   const nv=nViento(w),nr=nRafaga(g),nd=nDT(dT);
   F.push({t,h,dia:`${pad(+t.slice(8,10))}/${pad(+t.slice(5,7))}`,noche,t2,t120,inv,rh,dT,w,g,dir:om.wind_direction_10m[i],nub,pp:om.precipitation_probability?.[i]??0,mm:om.precipitation?.[i]??0,ppv:Math.max(...[0,1,2].map(d=>om.precipitation_probability?.[i+d]??0)),mmv:Math.max(...[0,1,2].map(d=>om.precipitation?.[i+d]??0)),
-   wmin:Math.min(...ws),wmax:Math.max(...ws),mods,ni,motivo,nv,nr,nd,vm:vidaMedia(dT,w),glob:Math.max(nv,nr,ni,nd)});
+   wOM,gOM,aj:ajusteOn()&&mv.length>0,wmin:Math.min(...ws),wmax:Math.max(...ws),mods,ni,motivo,nv,nr,nd,vm:vidaMedia(dT,w),glob:Math.max(nv,nr,ni,nd)});
   F[F.length-1].nl=nLluvia(F[F.length-1].ppv,F[F.length-1].mmv);
   {const f=F[F.length-1];f.res=Math.max(f.glob,f.nl);f.causa=f.res>1?[['ni','Inv'],['nv','Vto'],['nr','Ráf'],['nd','ΔT'],['nl','Lluv']].filter(([k])=>f[k]===f.res).map(x=>x[1]):[]}
  }
@@ -330,7 +339,7 @@ const show=(e,h)=>{tip.innerHTML=h;tip.style.display='block';const r=tip.getBoun
 const hide=()=>tip.style.display='none';
 const nLluvia=(pp,mm)=>(pp>=60||mm>=1)?3:(pp>=30||mm>=0.2)?2:1;
 const CAU={Inv:'inversión térmica',Vto:'viento',Ráf:'ráfagas',ΔT:'Delta T',Lluv:'lluvia'};
-const T=f=>`<b>${f.dia} · ${pad(f.h)} h — ${NM[f.res]}</b>${f.causa.length?' por '+f.causa.map(c=>CAU[c]).join(', '):''}<br>Deriva: ${NM[f.glob].toLowerCase()}<br>Viento ${fmt(f.w)} km/h del ${card(f.dir)}, ráfagas ${fmt(f.g)} km/h<br>Modelos: ${Object.entries(f.mods).map(([k,v])=>k+' '+Math.round(v)).join(' · ')||'—'}<br>Riesgo de inversión: ${NM[f.ni].toLowerCase()} (${esc(f.motivo)})<br>120 m − 2 m: ${f.inv>0?'+':''}${fmt(f.inv)} °C · Delta T ${fmt(f.dT)}<br>Vida media gota 200 µ: ${f.vm} s · Lluvia en esa hora ${f.pp}% (${fmt(f.mm)} mm); máx. hora y 2 h siguientes ${f.ppv}% (${fmt(f.mmv)} mm)<br>T ${fmt(f.t2)} °C · HR ${f.rh}% · Nubes ${f.nub}%`;
+const T=f=>`<b>${f.dia} · ${pad(f.h)} h — ${NM[f.res]}</b>${f.causa.length?' por '+f.causa.map(c=>CAU[c]).join(', '):''}<br>Deriva: ${NM[f.glob].toLowerCase()}<br>Viento ${fmt(f.w)} km/h del ${card(f.dir)}, ráfagas ${fmt(f.g)} km/h${f.aj?` <small>(ajustado a Windguru; Open-Meteo ${Math.round(f.wOM)} y ${Math.round(f.gOM)})</small>`:''}<br>Modelos: ${Object.entries(f.mods).map(([k,v])=>k+' '+Math.round(v)).join(' · ')||'—'}<br>Riesgo de inversión: ${NM[f.ni].toLowerCase()} (${esc(f.motivo)})<br>120 m − 2 m: ${f.inv>0?'+':''}${fmt(f.inv)} °C · Delta T ${fmt(f.dT)}<br>Vida media gota 200 µ: ${f.vm} s · Lluvia en esa hora ${f.pp}% (${fmt(f.mm)} mm); máx. hora y 2 h siguientes ${f.ppv}% (${fmt(f.mmv)} mm)<br>T ${fmt(f.t2)} °C · HR ${f.rh}% · Nubes ${f.nub}%`;
 const arrow=d=>`<svg viewBox="0 0 20 20"><g transform="rotate(${+d||0} 10 10)"><path d="M10 2v13M5 10l5 6 5-6" stroke="var(--vs)" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g></svg>`;
 
 function columnas(){document.querySelectorAll('.sem').forEach(s=>{s.querySelectorAll(':scope>.colbg').forEach(x=>x.remove());const r0=s.getBoundingClientRect();
@@ -394,6 +403,7 @@ $('sem').addEventListener('pointerleave',hide);
 $('sem').addEventListener('click',e=>{const c=e.target.closest('[data-i]');if(c){const r=c.getBoundingClientRect();show({clientX:r.left,clientY:r.bottom},T(D[+c.dataset.i]));setTimeout(hide,4000)}});
 
 /* ---------- acciones ---------- */
+let RAW=null;
 async function calcular(){
  const la=parseFloat(String($('lat').value).replace(',','.')),lo=parseFloat(String($('lon').value).replace(',','.')),h=+$('horas').value;
  if(!isFinite(la)||!isFinite(lo)||Math.abs(la)>90||Math.abs(lo)>180){msg('Revisá la latitud y la longitud.',1);return}
@@ -404,7 +414,7 @@ async function calcular(){
   const [r1,r2]=await Promise.all([fetch(url1(la,lo)),fetch(url2(la,lo)).catch(()=>null)]);
   if(!r1.ok)throw new Error('Open-Meteo respondió '+r1.status);
   const omj=await r1.json(),mmj=r2&&r2.ok?await r2.json():null;
-  D=procesar(omj,mmj,h);
+  RAW={omj,mmj,h};D=procesar(omj,mmj,h);
   if(D.length<6)throw new Error('No hay suficientes horas de pronóstico.');
   render();wgWidget(sp,h);msg(`Pronóstico actualizado (${D.length} h).`);
   history.replaceState(null,'',`?lat=${LUGAR.lat}&lon=${LUGAR.lon}&n=${encodeURIComponent(LUGAR.nombre)}&h=${h}&wg=${sp}`);
@@ -433,8 +443,8 @@ $('bMapa').onclick=()=>{if(typeof window.L==='undefined'){msg('El mapa no cargó
 const nombreArch=ext=>`Ventana_aplicacion_${LUGAR.nombre.replace(/[^\w\-]+/g,'_')}_${D[0].t.slice(0,10)}.${ext}`;
 function bajar(blob,nombre){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=nombre;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000)}
 $('bPdf').onclick=()=>{msg('En la ventana de impresión elegí "Guardar como PDF".');setTimeout(()=>window.print(),100)};
-$('bCsv').onclick=()=>{const cab=['fecha_hora','deriva','riesgo_inversion','viento_kmh','viento_min_modelos','viento_max_modelos','rafagas_kmh','direccion','direccion_grados','inversion_120m_2m_C','temp_C','HR_%','delta_T','vida_media_200um_s','prob_lluvia_%','lluvia_mm','prob_lluvia_max_3h_%','nubosidad_%','noche'];
- const filas=D.map(f=>[f.t,NM[f.glob],NM[f.ni],f.w,Math.round(f.wmin),Math.round(f.wmax),f.g,card(f.dir),f.dir,f.inv,f.t2,f.rh,f.dT,f.vm,f.pp,f.mm,f.ppv,f.nub,f.noche?'si':'no']);
+$('bCsv').onclick=()=>{const cab=['fecha_hora','deriva','riesgo_inversion','viento_kmh','viento_min_modelos','viento_max_modelos','rafagas_kmh','viento_openmeteo_kmh','rafagas_openmeteo_kmh','ajuste_windguru','direccion','direccion_grados','inversion_120m_2m_C','temp_C','HR_%','delta_T','vida_media_200um_s','prob_lluvia_%','lluvia_mm','prob_lluvia_max_3h_%','nubosidad_%','noche'];
+ const filas=D.map(f=>[f.t,NM[f.glob],NM[f.ni],f.w,Math.round(f.wmin),Math.round(f.wmax),f.g,f.wOM,f.gOM,f.aj?'si':'no',card(f.dir),f.dir,f.inv,f.t2,f.rh,f.dT,f.vm,f.pp,f.mm,f.ppv,f.nub,f.noche?'si':'no']);
  const csv='﻿'+[cab,...filas].map(r=>r.map(v=>String(v).replace('.',',')).join(';')).join('\r\n');bajar(new Blob([csv],{type:'text/csv;charset=utf-8'}),nombreArch('csv'))};
 $('bImg').onclick=async()=>{if(typeof html2canvas==='undefined'){msg('No se pudo cargar la herramienta de imagen. Usá Descargar PDF.',1);return}
  msg('Armando la imagen…');
@@ -443,7 +453,7 @@ $('bImg').onclick=async()=>{if(typeof html2canvas==='undefined'){msg('No se pudo
   <h1>${esc($('titulo').textContent)}</h1><p class="meta">${esc($('meta').textContent)}</p>`;
  const lg=document.querySelector('#captura .legend').cloneNode(true);sh.appendChild(lg);
  const sm=document.createElement('div');sm.innerHTML=$('sem').innerHTML;sh.appendChild(sm);
- const pie=document.createElement('div');pie.className='sh-pie';pie.textContent='Agroestudio Viento Sur · Viento: modelos GFS, ICON y ECMWF; verificar con Windguru y en el lote. '+location.host+location.pathname;sh.appendChild(pie);
+ const pie=document.createElement('div');pie.className='sh-pie';pie.textContent='Agroestudio Viento Sur · Viento: '+(D.some(f=>f.aj)?'promedio de GFS, ICON y ECMWF ajustado a Windguru (ráfagas = viento × 1,7)':'combinación de modelos de Open-Meteo')+'; verificar con Windguru y en el lote. '+location.host+location.pathname;sh.appendChild(pie);
  document.body.appendChild(sh);columnas();
  try{await new Promise(r=>setTimeout(r,120));
   const c=await html2canvas(sh,{scale:2,backgroundColor:'#ffffff',windowWidth:1200,width:sh.offsetWidth,height:sh.offsetHeight});
@@ -458,6 +468,8 @@ $('bLink').onclick=async()=>{try{await navigator.clipboard.writeText(linkActual(
 /* ---------- inicio ---------- */
 pintarLotes();
 const q=new URLSearchParams(location.search),ult=store.get('ultimo',null);
+try{$('ajWg').checked=store.get('ajWg',true)!==false}catch(e){}
+$('ajWg').onchange=()=>{store.set('ajWg',$('ajWg').checked);if(RAW){D=procesar(RAW.omj,RAW.mmj,RAW.h);render();msg($('ajWg').checked?'Viento ajustado a Windguru.':'Viento de los modelos, sin ajuste.')}};
 if(q.get('lat')&&q.get('lon')){$('lat').value=q.get('lat');$('lon').value=q.get('lon');$('nom').value=q.get('n')||'';if(['24','36','48'].includes(q.get('h')))$('horas').value=q.get('h');if(q.get('wg'))$('spot').value=q.get('wg');calcular()}
 else if(ult){$('lat').value=ult.lat;$('lon').value=ult.lon;$('nom').value=ult.nombre;if(ult.h)$('horas').value=String(ult.h);if(ult.wg)$('spot').value=ult.wg;calcular()}
 else{$('nom').value='Necochea';calcular()}
