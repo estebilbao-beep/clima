@@ -58,7 +58,9 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .legend i.nt{background:#3b4a40}
 .blk{margin:0 0 18px}.blk h4{margin:0 0 6px;font-size:15px;color:var(--vs)}
 .sem{display:grid;gap:3px;align-items:center;font-size:13px}
-.sem .h{color:var(--mute);text-align:center;font-size:12px}.sem .h.nt{background:#3b4a40;color:#fff;border-radius:3px}
+.sem{position:relative}.sem>*:not(.colbg){position:relative;z-index:1}
+.colbg{position:absolute;top:0;bottom:0;z-index:0;pointer-events:none;border-radius:5px}.colbg.odd{background:rgba(11,82,52,.07)}.colbg.hl{background:rgba(174,196,86,.35);box-shadow:0 0 0 2px #AEC456}
+.sem .h{color:var(--ink);text-align:center;font-size:13px;font-weight:700}.sem .h.pie{font-size:11px;font-weight:600;color:var(--mute)}.sem .lab.hpie{font-size:11px;color:var(--mute);font-weight:600}.sem .h.nt{background:#3b4a40;color:#fff;border-radius:3px}
 .sem .lab{font-weight:600;line-height:1.2}.sem .lab small{display:block;font-weight:400;color:var(--mute);font-size:11px}
 .cell{height:32px;border-radius:4px;font-size:11px;cursor:default}.cell.big{height:42px;font-size:13px}
 .sep{grid-column:1/-1;height:6px}
@@ -76,7 +78,7 @@ ul.com{padding-left:20px}ul.com li{margin:6px 0}
 .kpi{background:var(--sub);border-radius:8px;padding:14px 16px}.kpi b{display:block;font-size:28px;line-height:1.1;color:var(--vs)}.kpi span{font-size:14px;color:var(--mute)}
 .fig{position:relative;height:220px;margin-top:6px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}.fig.sm{height:160px}
 .cap{font-size:14px;color:var(--mute);margin:4px 0 0}
-.tip{position:fixed;pointer-events:none;background:var(--ink);color:#fff;padding:8px 10px;border-radius:6px;font-size:13px;line-height:1.4;display:none;z-index:9999;white-space:nowrap}
+.tip{position:fixed;pointer-events:none;background:var(--ink);color:#fff;padding:8px 10px;border-radius:6px;font-size:13px;line-height:1.4;display:none;z-index:9999;white-space:normal;max-width:min(92vw,440px)}
 table{border-collapse:collapse;width:100%;font-size:14px}th{background:var(--vs);color:#fff;text-align:left;padding:7px;font-weight:600;white-space:nowrap}
 td{padding:6px 7px;border-bottom:1px solid var(--line)}tr:nth-child(even) td{background:var(--sub)}td.n{text-align:right;white-space:nowrap}
 .scroll{overflow-x:auto}.note{background:var(--sub);border-left:4px solid var(--hoja);padding:12px 16px;border-radius:4px;margin:14px 0}
@@ -300,6 +302,10 @@ const CAU={Inv:'inversión térmica',Vto:'viento',Ráf:'ráfagas',ΔT:'Delta T',
 const T=f=>`<b>${f.dia} · ${pad(f.h)} h — ${NM[f.res]}</b>${f.causa.length?' por '+f.causa.map(c=>CAU[c]).join(', '):''}<br>Deriva: ${NM[f.glob].toLowerCase()}<br>Viento ${fmt(f.w)} km/h del ${card(f.dir)}, ráfagas ${fmt(f.g)} km/h<br>Modelos: ${Object.entries(f.mods).map(([k,v])=>k+' '+Math.round(v)).join(' · ')||'—'}<br>Riesgo de inversión: ${NM[f.ni].toLowerCase()} (${esc(f.motivo)})<br>120 m − 2 m: ${f.inv>0?'+':''}${fmt(f.inv)} °C · Delta T ${fmt(f.dT)}<br>Vida media gota 200 µ: ${f.vm} s · Lluvia en esa hora ${f.pp}% (${fmt(f.mm)} mm); máx. hora y 2 h siguientes ${f.ppv}% (${fmt(f.mmv)} mm)<br>T ${fmt(f.t2)} °C · HR ${f.rh}% · Nubes ${f.nub}%`;
 const arrow=d=>`<svg viewBox="0 0 20 20"><g transform="rotate(${+d||0} 10 10)"><path d="M10 2v13M5 10l5 6 5-6" stroke="var(--vs)" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g></svg>`;
 
+function columnas(){document.querySelectorAll('.sem').forEach(s=>{s.querySelectorAll(':scope>.colbg').forEach(x=>x.remove());const r0=s.getBoundingClientRect();
+ s.querySelectorAll(':scope>.h[data-h]').forEach(h=>{const r=h.getBoundingClientRect(),c=+h.dataset.h,d=document.createElement('div');d.className='colbg'+(c%2?' odd':'');d.dataset.col=c;d.style.left=(r.left-r0.left-2)+'px';d.style.width=(r.width+4)+'px';s.prepend(d)});
+ if(!s._ro){s._ro=new ResizeObserver(()=>{clearTimeout(s._t);s._t=setTimeout(columnas,60)});s._ro.observe(s)}})}
+function marcar(e){const c=e.target.closest('[data-i]');document.querySelectorAll('.colbg.hl').forEach(x=>x.classList.remove('hl'));if(!c)return;const s=c.closest('.sem');const k=[...s.querySelectorAll(':scope>[data-i]')].filter(x=>x.dataset.i===c.dataset.i);const col=s.querySelector(`.colbg[data-col="${(+c.dataset.i)%12}"]`);if(col)col.classList.add('hl')}
 function wgWidget(spot,horas){
  const box=$('wg');box.innerHTML='';$('wgSpot').textContent=spot;
  const uid='wg_fwdg_'+spot+'_100_'+Date.now();
@@ -316,10 +322,11 @@ function render(){
  const GR=[['Resumen: ¿se puede aplicar?','gs',[['res','Aplicar','deriva + lluvia',1],['causa','Por qué','factor que limita']]],['Inversión térmica','gi',[['ni','Riesgo','de inversión']]],['Deriva','gr',[['glob','Deriva','riesgo total (peor factor)',1]]],['Evaporación de la gota','gd',[['nd','Delta T',''],['vm','Vida media','gota 200 µ (s)']]],['Viento','gv',[['nv','Velocidad','media a 10 m'],['dir','Dirección','de dónde viene'],['nr','Ráfagas','']]],['Lluvia','gl',[['nl','Probabilidad','máx. en 3 h (lavado)']]]];
  let g='';
  for(let b0=0;b0<n;b0+=12){const B=D.slice(b0,b0+12),fill='<div></div>'.repeat(12-B.length);
-  g+=`<div class="blk"><h4>${DS[dow(B[0].t)]} ${+B[0].t.slice(8,10)}/${+B[0].t.slice(5,7)} ${pad(B[0].h)} h a ${DS[dow(B[B.length-1].t)]} ${+B[B.length-1].t.slice(8,10)}/${+B[B.length-1].t.slice(5,7)} ${pad(B[B.length-1].h)} h</h4><div class="sem" style="grid-template-columns:minmax(70px,120px) repeat(12,minmax(0,1fr))"><div></div>`+B.map(f=>`<div class="h${f.noche?' nt':''}">${pad(f.h)}</div>`).join('')+fill;
+  g+=`<div class="blk"><h4>${DS[dow(B[0].t)]} ${+B[0].t.slice(8,10)}/${+B[0].t.slice(5,7)} ${pad(B[0].h)} h a ${DS[dow(B[B.length-1].t)]} ${+B[B.length-1].t.slice(8,10)}/${+B[B.length-1].t.slice(5,7)} ${pad(B[B.length-1].h)} h</h4><div class="sem" style="grid-template-columns:minmax(70px,120px) repeat(12,minmax(0,1fr))"><div></div>`+B.map((f,i)=>`<div class="h${f.noche?' nt':''}" data-h="${i}">${pad(f.h)}</div>`).join('')+fill;
   GR.forEach(([gt,gc,rows])=>{g+=`<div class="grp ${gc}">${gt}</div>`;rows.forEach(([k,lab,sm,big])=>{g+=`<div class="lab ${gc}">${lab}<small>${sm}</small></div>`+B.map((f,i)=>k==='causa'?`<div class="causa" data-i="${b0+i}">${f.causa.join('<br>')}</div>`:k==='nl'?`<div class="cell lluv" data-i="${b0+i}" style="background:${C[f.nl]}">${f.ppv}%</div>`:k==='vm'?`<div class="vm${f.vm<=30?' bajo':''}" data-i="${b0+i}">${f.vm>=999?'+999':f.vm}</div>`:k==='dir'?`<div class="dir" data-i="${b0+i}">${arrow(f.dir)}<span>${card(f.dir)}</span></div>`:`<div class="cell${big?' big':''}" data-i="${b0+i}" style="background:${C[f[k]]}">${LET[f[k]]}</div>`).join('')+fill})});
+  g+='<div class="lab hpie">Hora</div>'+B.map(f=>`<div class="h pie${f.noche?' nt':''}">${pad(f.h)}</div>`).join('')+fill;
   g+='</div></div>'}
- $('sem').innerHTML=g;
+ $('sem').innerHTML=g;columnas();
  $('com').innerHTML=comentar(D).map(c=>`<li>${c}</li>`).join('')+(M?`<li><b>Mejor franja:</b> ${franja(M)} (${NM[lvM].toLowerCase()}): viento de ${rango(M.map(f=>f.w),' km/h')}, ráfagas de ${rango(M.map(f=>f.g),' km/h')}, del ${card(M[0].dir)}${card(M[0].dir)!==card(M[M.length-1].dir)?' rotando al '+card(M[M.length-1].dir):''}; Delta T ${rango(M.map(f=>f.dT))}; vida media de la gota de 200 µ ${rango(M.map(f=>f.vm),' s')}.${Math.max(...M.map(f=>f.wmax-f.wmin))>10?` Ojo: los modelos no coinciden en el viento en esta franja (de ${Math.round(Math.min(...M.map(f=>f.wmin)))} a ${Math.round(Math.max(...M.map(f=>f.wmax)))} km/h según el modelo).`:''} Revisá qué hay del lado hacia donde sopla en cada lote (cultivos sensibles, casas, cursos de agua) y medí el viento antes de arrancar.</li>`:'');
  const rojo=D.filter(f=>f.res===3).length,verde=D.filter(f=>f.res===1).length,im=D.reduce((a,f)=>f.inv>a.inv?f:a,D[0]),wm=D.reduce((a,f)=>f.w<a.w?f:a,D[0]);
  $('kpis').innerHTML=[[`${verde} de ${n}`,'horas en verde'],[`${rojo} de ${n}`,'horas en rojo (no aplicar)'],[`${im.inv>0?'+':''}${fmt(im.inv)} °C`,`inversión máxima en el modelo (${pad(im.h)} h)`],[`${Math.round(wm.w)} km/h`,`viento más bajo (${pad(wm.h)} h)`]].map(([b,s])=>`<div class="kpi"><b>${b}</b><span>${s}</span></div>`).join('');
@@ -350,7 +357,7 @@ chart('fi',[{k:f=>f.inv,c:'#C62828'}],{lo:-1,hi:1,area:1});
 chart('fd',[{k:f=>f.dT,c:'#0B5234'}],{lo:0,hi:10,band:[2,8]});
 chart('fv',[{k:f=>Math.min(f.vm,300),c:'#0B5234'}],{lo:0,hi:60,ref30:1});
 addEventListener('beforeprint',()=>charts.forEach(c=>c()));
-$('sem').addEventListener('pointermove',e=>{const c=e.target.closest('[data-i]');c?show(e,T(D[+c.dataset.i])):hide()});
+$('sem').addEventListener('pointermove',e=>{marcar(e);const c=e.target.closest('[data-i]');c?show(e,T(D[+c.dataset.i])):hide()});$('sem').addEventListener('pointerdown',marcar);$('sem').addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')document.querySelectorAll('.colbg.hl').forEach(x=>x.classList.remove('hl'))});
 $('sem').addEventListener('pointerleave',hide);
 $('sem').addEventListener('click',e=>{const c=e.target.closest('[data-i]');if(c){const r=c.getBoundingClientRect();show({clientX:r.left,clientY:r.bottom},T(D[+c.dataset.i]));setTimeout(hide,4000)}});
 
@@ -405,7 +412,7 @@ $('bImg').onclick=async()=>{if(typeof html2canvas==='undefined'){msg('No se pudo
  const lg=document.querySelector('#captura .legend').cloneNode(true);sh.appendChild(lg);
  const sm=document.createElement('div');sm.innerHTML=$('sem').innerHTML;sh.appendChild(sm);
  const pie=document.createElement('div');pie.className='sh-pie';pie.textContent='Agroestudio Viento Sur · Viento: modelos GFS, ICON y ECMWF; verificar con Windguru y en el lote. '+location.host+location.pathname;sh.appendChild(pie);
- document.body.appendChild(sh);
+ document.body.appendChild(sh);columnas();
  try{await new Promise(r=>setTimeout(r,120));
   const c=await html2canvas(sh,{scale:2,backgroundColor:'#ffffff',windowWidth:1200,width:sh.offsetWidth,height:sh.offsetHeight});
   const b=await new Promise(r=>c.toBlob(r,'image/png'));const file=new File([b],nombreArch('png'),{type:'image/png'});
