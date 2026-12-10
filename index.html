@@ -56,9 +56,9 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .legend i,.cell{display:inline-grid;place-items:center;color:#fff;font-style:normal;font-weight:800}
 .legend i{width:22px;height:22px;border-radius:4px;font-size:12px;margin-right:6px;vertical-align:middle}
 .legend i.nt{background:#3b4a40}
-.blk{margin:0 0 18px}.blk h4{margin:0 0 6px;font-size:15px;color:var(--vs)}
+.blk{margin:0 0 26px}.blk h4{margin:0 0 8px;font-size:17px;font-weight:800;color:#fff;background:#0B5234;padding:8px 14px;border-radius:6px;border-left:8px solid #AEC456;letter-spacing:.01em}
 .sem{display:grid;gap:3px;align-items:center;font-size:13px}
-.sem{position:relative}.sem>*:not(.colbg){position:relative;z-index:1}
+.sem{position:relative}.sem>*:not(.colbg):not(.resbox){position:relative;z-index:1}
 .colbg{position:absolute;top:0;bottom:0;z-index:0;pointer-events:none;border-radius:5px}.colbg.odd{background:rgba(11,82,52,.07)}.colbg.hl{background:rgba(174,196,86,.35);box-shadow:0 0 0 2px #AEC456}
 .sem .h{color:var(--ink);text-align:center;font-size:13px;font-weight:700}.sem .h.pie{font-size:11px;font-weight:600;color:var(--mute)}.sem .lab.hpie{font-size:11px;color:var(--mute);font-weight:600}.sem .h.nt{background:#3b4a40;color:#fff;border-radius:3px}
 .sem .lab{font-weight:600;line-height:1.2}.sem .lab small{display:block;font-weight:400;color:var(--mute);font-size:11px}
@@ -68,7 +68,10 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .grp.gi{border-left-color:#5b7fb3}.grp.gv{border-left-color:#0B5234}.grp.gd{border-left-color:#c9892b}.grp.gl{border-left-color:#3d8fc7}.grp.gr{border-left-color:#1d2620}
 .lab.gi,.lab.gv,.lab.gd,.lab.gl,.lab.gr{padding-left:8px}
 .cell.lluv{font-size:11px}
-.grp.gs{border-left-color:#AEC456;background:var(--sub);border-top:3px solid var(--vs)}
+.grp.gs{border-left-color:#AEC456;background:#0B5234;color:#fff;border-top:0;border-radius:6px 6px 0 0;font-size:12px;margin-top:6px}
+.lab.gs{font-weight:800;font-size:15px;color:var(--vs)}
+.resbox{position:absolute;z-index:0;pointer-events:none;background:#EAF0DC;border:2px solid #0B5234;border-radius:8px;left:-6px;right:-6px}
+.sepdet{grid-column:1/-1;margin:16px 0 0;padding:6px 0 0;border-top:2px dashed #9aa79c;font-size:12px;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.06em}
 .causa{text-align:center;font-size:10px;line-height:1.15;color:var(--ink);font-weight:700;min-height:14px}
 .dir{display:flex;flex-direction:column;align-items:center;justify-content:center;height:40px;font-size:10px;line-height:1.1;color:var(--mute)}.dir svg{width:20px;height:20px}
 .vm{text-align:center;font-size:12px;font-variant-numeric:tabular-nums;color:var(--mute);height:24px;display:grid;place-items:center;border:1px dashed var(--line);border-radius:4px}.vm.bajo{color:var(--r3);font-weight:800;border-color:var(--r3)}
@@ -90,12 +93,23 @@ footer{margin-top:44px;border-top:2px solid var(--hoja);padding:14px 0 28px;font
 .vacio{color:var(--mute);padding:30px 0}
 @media(max-width:700px){.cell{font-size:0;height:26px}.cell.lluv{font-size:0}.causa{font-size:7.5px;letter-spacing:-.02em}.grp{font-size:10px}.cell.big{height:34px}.sem .lab small{display:none}.dir span{display:none}.dir svg{width:16px;height:16px}.dir{height:26px}.vm{font-size:9px;height:22px}.app-t{text-align:left}.f.lat input,.f.lon input{width:100px}}
 *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
-@media print{.cell{height:24px}.cell.big{height:30px}.dir{height:30px}.dir svg{width:16px;height:16px}.vm{height:20px}.grp{margin:5px 0 0;padding:2px 0 1px 8px}.sem{gap:2px}.blk{margin-bottom:10px}}
+@media print{.cell{height:24px}.cell.big{height:30px}.dir{height:30px}.dir svg{width:16px;height:16px}.vm{height:20px}.grp{margin:5px 0 0;padding:2px 0 1px 8px}.sem{gap:2px}.blk{margin-bottom:10px}.blk h4{font-size:14px;padding:4px 10px;margin-bottom:4px}.sepdet{margin-top:6px;padding-top:2px;font-size:10px}.lab.gs{font-size:13px}.grp.gs{margin-top:2px}.sem .h{font-size:11px}h1{margin:10px 0 6px}h2{margin-top:18px}.legend{margin:4px 0 6px;gap:8px}}
 @page{size:A4;margin:12mm 10mm}
 #shot{position:absolute;left:-12000px;top:0;width:1040px;padding:28px 32px;background:#fff;color:#1d2620;font-family:Archivo,Calibri,system-ui,sans-serif}
 #shot .causa{font-size:10px!important;letter-spacing:0!important}#shot .cell{font-size:12px!important;height:30px!important}#shot .cell.big{height:38px!important;font-size:13px!important}#shot .sem .lab small{display:block!important}#shot .dir span{display:inline!important}#shot .dir svg{width:18px!important;height:18px!important}#shot .dir{height:38px!important}#shot .vm{font-size:11px!important;height:24px!important}
 #shot .sh-top{display:flex;justify-content:space-between;align-items:center;border-bottom:5px solid #0B5234;padding-bottom:10px}#shot .sh-top img{height:46px}#shot .sh-t{text-align:right;font-weight:800;color:#0B5234;font-size:20px;line-height:1.15}#shot .sh-t small{display:block;font-weight:600;color:#5c665f;font-size:13px}#shot h1{font-size:30px;margin:14px 0 4px}#shot .meta{margin:0 0 10px}#shot .sh-pie{margin-top:8px;font-size:12px;color:#5c665f;border-top:2px solid #AEC456;padding-top:8px}
 @media print{.panel,.acciones,#map,.tip,.noprint{display:none!important}.blk{break-inside:avoid}h2{break-after:avoid}h2.anexo{break-before:page}.fig,.sem,tr,.kpi{break-inside:avoid}body{font-size:14px}}
+
+.expl{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);width:min(94vw,460px);max-height:75vh;overflow:auto;background:#fff;color:#1d2620;border-radius:12px;box-shadow:0 10px 40px rgba(0,0,0,.3);padding:14px 16px 10px;z-index:10000;font-size:14px;line-height:1.35}
+.expl[hidden]{display:none}.expl .x{position:absolute;right:8px;top:6px;border:0;background:none;font-size:24px;line-height:1;cursor:pointer;color:#5c665f}
+.expl .eh{border-left:6px solid;padding:2px 0 6px 10px;margin-right:24px;font-size:15px}.expl ul{list-style:none;padding:0;margin:8px 0 4px}
+.expl li{display:flex;gap:10px;align-items:center;padding:7px 4px;border-top:1px solid #e3e8da}.expl li>i{flex:0 0 14px;height:14px;border-radius:3px}.expl li>div{flex:1}
+.expl li.lim{background:#fff4f2}.expl .tag{background:#1d2620;color:#fff;border-radius:99px;padding:1px 7px;font-size:11px}
+.expl li button{border:1px solid #0B5234;background:#fff;color:#0B5234;border-radius:6px;padding:4px 10px;font-weight:700;cursor:pointer}
+.expl .vm2{font-size:12px;color:#5c665f;margin:6px 0 0}
+[data-k="res"],[data-k="causa"]{cursor:pointer}
+.flash{animation:fl 1.8s ease}@keyframes fl{0%,100%{box-shadow:none}20%,60%{box-shadow:0 0 0 4px #1d2620,0 0 0 7px #AEC456}}
+@media print{.expl{display:none!important}}
 </style>
 </head>
 <body>
@@ -195,6 +209,7 @@ footer{margin-top:44px;border-top:2px solid var(--hoja);padding:14px 0 28px;font
 </main>
 <footer><div class="wrap">Agroestudio Viento Sur SRL · Necochea · Herramienta orientativa para pulverización terrestre, hecha con datos de pronóstico. No reemplaza la medición en el lote ni el criterio del asesor y del aplicador.</div></footer>
 <div class="tip" id="tip"></div>
+<div class="expl" id="expl" hidden></div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
@@ -294,6 +309,22 @@ function comentar(F){
 
 /* ---------- render ---------- */
 let D=[],LUGAR={},charts=[];
+const NIV={1:'Verde',2:'Precaución',3:'No aplicar'},COLN={1:'#6FA33A',2:'#E8A317',3:'#C62828'};
+function cardDir(d){return ['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSO','SO','OSO','O','ONO','NO','NNO'][Math.round(d/22.5)%16]}
+function fmtN(v){return String(Math.round(v*10)/10).replace('.',',')}
+function openExpl(i){const f=D[i];if(!f)return;const ex=document.getElementById('expl');
+ const lim=k=>f.res>1&&f[k]===f.res;
+ const F=[['ni','Inversión térmica',`${f.motivo}`],['glob','Deriva','peor de inversión, viento, ráfagas y Delta T'],['nd','Delta T',`${fmtN(f.dT)} (ideal 2 a 8)`],['nv','Viento',`${fmtN(f.w)} km/h del ${cardDir(f.dir)} (ideal 5 a 15)`],['nr','Ráfagas',`${fmtN(f.g)} km/h (verde con menos de 20)`],['nl','Lluvia',`${f.ppv}% de probabilidad y ${fmtN(f.mmv)} mm en esa hora y las 2 siguientes`]];
+ const fila=([k,t,d])=>`<li class="${lim(k)?'lim':''}"><i style="background:${COLN[f[k]]}"></i><div><b>${t}: ${NIV[f[k]]}</b>${lim(k)?' <span class="tag">limita</span>':''}<br><small>${d}</small></div>${k!=='glob'?`<button type="button" data-ver="${k}">Ver</button>`:''}</li>`;
+ const cau=F.filter(([k])=>k!=='glob'&&lim(k)).map(x=>x[1].toLowerCase());
+ ex.innerHTML=`<button type="button" class="x" aria-label="Cerrar">×</button><div class="eh" style="border-color:${COLN[f.res]}"><b>${f.dia} · ${String(f.h).padStart(2,'0')} h</b> — <span style="color:${COLN[f.res]}">${NIV[f.res]}</span><br><small>${f.res===1?'Todos los factores en verde.':'Limita: '+cau.join(', ')+'.'}</small></div><ul>${F.map(fila).join('')}</ul><p class="vm2">Vida media de la gota de 200 µ: ${f.vm>=999?'más de 999':f.vm} s${f.vm<=30?' (límite extremo)':''} · T ${fmtN(f.t2)} °C · HR ${f.rh}%</p>`;
+ ex.hidden=false;ex.dataset.i=i;const tp=document.getElementById('tip');if(tp)tp.style.display='none'}
+document.addEventListener('click',e=>{const ex=document.getElementById('expl');
+ const v=e.target.closest('[data-ver]');if(v){const k=v.dataset.ver,i=ex.dataset.i,map={ni:'ni',nd:'nd',nv:'nv',nr:'nr',nl:'nl'};const c=document.querySelector(`#sem [data-i="${i}"][data-k="${map[k]}"]`)||document.querySelector(`.sem [data-i="${i}"][data-k="${map[k]}"]`);ex.hidden=true;if(c){c.scrollIntoView({behavior:'smooth',block:'center'});c.classList.remove('flash');void c.offsetWidth;c.classList.add('flash')}return}
+ if(e.target.closest('.x')){ex.hidden=true;return}
+ const c=e.target.closest('[data-k="res"],[data-k="causa"]');if(c){openExpl(+c.dataset.i);return}
+ if(!e.target.closest('#expl'))ex.hidden=true});
+
 const tip=$('tip');
 const show=(e,h)=>{tip.innerHTML=h;tip.style.display='block';const r=tip.getBoundingClientRect();let x=e.clientX+14,y=e.clientY+14;if(x+r.width>innerWidth-8)x=e.clientX-r.width-14;if(y+r.height>innerHeight-8)y=e.clientY-r.height-14;tip.style.left=Math.max(4,x)+'px';tip.style.top=Math.max(4,y)+'px'};
 const hide=()=>tip.style.display='none';
@@ -304,6 +335,7 @@ const arrow=d=>`<svg viewBox="0 0 20 20"><g transform="rotate(${+d||0} 10 10)"><
 
 function columnas(){document.querySelectorAll('.sem').forEach(s=>{s.querySelectorAll(':scope>.colbg').forEach(x=>x.remove());const r0=s.getBoundingClientRect();
  s.querySelectorAll(':scope>.h[data-h]').forEach(h=>{const r=h.getBoundingClientRect(),c=+h.dataset.h,d=document.createElement('div');d.className='colbg'+(c%2?' odd':'');d.dataset.col=c;d.style.left=(r.left-r0.left-2)+'px';d.style.width=(r.width+4)+'px';s.prepend(d)});
+ s.querySelectorAll(':scope>.resbox').forEach(x=>x.remove());const g0=s.querySelector(':scope>.grp.gs'),sd=s.querySelector(':scope>.sepdet');if(g0&&sd){const b=document.createElement('div');b.className='resbox';b.style.top=(g0.offsetTop-4)+'px';b.style.height=(sd.offsetTop-g0.offsetTop-2)+'px';s.prepend(b)}
  if(!s._ro){s._ro=new ResizeObserver(()=>{clearTimeout(s._t);s._t=setTimeout(columnas,60)});s._ro.observe(s)}})}
 function marcar(e){const c=e.target.closest('[data-i]');document.querySelectorAll('.colbg.hl').forEach(x=>x.classList.remove('hl'));if(!c)return;const s=c.closest('.sem');const k=[...s.querySelectorAll(':scope>[data-i]')].filter(x=>x.dataset.i===c.dataset.i);const col=s.querySelector(`.colbg[data-col="${(+c.dataset.i)%12}"]`);if(col)col.classList.add('hl')}
 function wgWidget(spot,horas){
@@ -319,11 +351,11 @@ function render(){
  const em=new Date().toLocaleString('es-AR',{dateStyle:'short',timeStyle:'short'});
  $('meta').textContent=`${LUGAR.nombre} (${fmt(LUGAR.lat)}, ${fmt(LUGAR.lon)}) · ${fdia(D[0].t)} ${pad(D[0].h)} h → ${fdia(D[n-1].t)} ${pad(D[n-1].h)} h (${n} h) · Emitido ${em}`;
  // semáforo en bloques de 12 h
- const GR=[['Resumen: ¿se puede aplicar?','gs',[['res','Aplicar','deriva + lluvia',1],['causa','Por qué','factor que limita']]],['Inversión térmica','gi',[['ni','Riesgo','de inversión']]],['Deriva','gr',[['glob','Deriva','riesgo total (peor factor)',1]]],['Evaporación de la gota','gd',[['nd','Delta T',''],['vm','Vida media','gota 200 µ (s)']]],['Viento','gv',[['nv','Velocidad','media a 10 m'],['dir','Dirección','de dónde viene'],['nr','Ráfagas','']]],['Lluvia','gl',[['nl','Probabilidad','máx. en 3 h (lavado)']]]];
+ const GR=[['Resumen: ¿se puede aplicar?','gs',[['res','Aplicar','deriva + lluvia',1],['causa','Por qué','tocá para ver']]],['Inversión térmica','gi',[['ni','Riesgo','de inversión']]],['Deriva','gr',[['glob','Deriva','riesgo total (peor factor)',1]]],['Evaporación de la gota','gd',[['nd','Delta T',''],['vm','Vida media','gota 200 µ (s)']]],['Viento','gv',[['nv','Velocidad','media a 10 m'],['dir','Dirección','de dónde viene'],['nr','Ráfagas','']]],['Lluvia','gl',[['nl','Probabilidad','máx. en 3 h (lavado)']]]];
  let g='';
  for(let b0=0;b0<n;b0+=12){const B=D.slice(b0,b0+12),fill='<div></div>'.repeat(12-B.length);
   g+=`<div class="blk"><h4>${DS[dow(B[0].t)]} ${+B[0].t.slice(8,10)}/${+B[0].t.slice(5,7)} ${pad(B[0].h)} h a ${DS[dow(B[B.length-1].t)]} ${+B[B.length-1].t.slice(8,10)}/${+B[B.length-1].t.slice(5,7)} ${pad(B[B.length-1].h)} h</h4><div class="sem" style="grid-template-columns:minmax(70px,120px) repeat(12,minmax(0,1fr))"><div></div>`+B.map((f,i)=>`<div class="h${f.noche?' nt':''}" data-h="${i}">${pad(f.h)}</div>`).join('')+fill;
-  GR.forEach(([gt,gc,rows])=>{g+=`<div class="grp ${gc}">${gt}</div>`;rows.forEach(([k,lab,sm,big])=>{g+=`<div class="lab ${gc}">${lab}<small>${sm}</small></div>`+B.map((f,i)=>k==='causa'?`<div class="causa" data-i="${b0+i}">${f.causa.join('<br>')}</div>`:k==='nl'?`<div class="cell lluv" data-i="${b0+i}" style="background:${C[f.nl]}">${f.ppv}%</div>`:k==='vm'?`<div class="vm${f.vm<=30?' bajo':''}" data-i="${b0+i}">${f.vm>=999?'+999':f.vm}</div>`:k==='dir'?`<div class="dir" data-i="${b0+i}">${arrow(f.dir)}<span>${card(f.dir)}</span></div>`:`<div class="cell${big?' big':''}" data-i="${b0+i}" style="background:${C[f[k]]}">${LET[f[k]]}</div>`).join('')+fill})});
+  GR.forEach(([gt,gc,rows])=>{if(gc==='gi')g+='<div class="sepdet">Detalle: por qué da ese resultado</div>';g+=`<div class="grp ${gc}">${gt}</div>`;rows.forEach(([k,lab,sm,big])=>{g+=`<div class="lab ${gc}">${lab}<small>${sm}</small></div>`+B.map((f,i)=>k==='causa'?`<div class="causa" data-i="${b0+i}" data-k="${k}">${f.causa.join('<br>')}</div>`:k==='nl'?`<div class="cell lluv" data-i="${b0+i}" data-k="${k}" style="background:${C[f.nl]}">${f.ppv}%</div>`:k==='vm'?`<div class="vm${f.vm<=30?' bajo':''}" data-i="${b0+i}" data-k="${k}">${f.vm>=999?'+999':f.vm}</div>`:k==='dir'?`<div class="dir" data-i="${b0+i}" data-k="${k}">${arrow(f.dir)}<span>${card(f.dir)}</span></div>`:`<div class="cell${big?' big':''}" data-i="${b0+i}" data-k="${k}" style="background:${C[f[k]]}">${LET[f[k]]}</div>`).join('')+fill})});
   g+='<div class="lab hpie">Hora</div>'+B.map(f=>`<div class="h pie${f.noche?' nt':''}">${pad(f.h)}</div>`).join('')+fill;
   g+='</div></div>'}
  $('sem').innerHTML=g;columnas();
